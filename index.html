@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales & Profit Performance Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen pb-12">
+
+  <!-- Header Banner -->
+  <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-blue-600 rounded-lg text-white">
+          <i class="fa-solid fa-chart-line text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Executive Sales & Profit Performance</h1>
+          <p class="text-xs text-slate-400">Company Performance Report Dashboard (FY 2025)</p>
+        </div>
+      </div>
+      <button onclick="resetFilters()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2 px-3 rounded-lg border border-slate-700 transition flex items-center gap-2">
+        <i class="fa-solid fa-rotate-right"></i> Reset All Slicers
+      </button>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+
+    <!-- Interactive Slicers Section -->
+    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6">
+      <div class="flex items-center gap-2 mb-3 text-slate-700 font-semibold text-sm">
+        <i class="fa-solid fa-filter text-blue-600"></i> Interactive Dashboard Slicers
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Region Filter -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Region</label>
+          <select id="slicerRegion" onchange="filterData()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+            <option value="All">All Regions</option>
+          </select>
+        </div>
+
+        <!-- Category Filter -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Product Category</label>
+          <select id="slicerCategory" onchange="filterData()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+            <option value="All">All Categories</option>
+          </select>
+        </div>
+
+        <!-- Salesperson Filter -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Salesperson</label>
+          <select id="slicerSalesperson" onchange="filterData()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+            <option value="All">All Salespersons</option>
+          </select>
+        </div>
+
+        <!-- Customer Type Filter -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Customer Type</label>
+          <select id="slicerCustomerType" onchange="filterData()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+            <option value="All">All Customer Types</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <!-- Total Sales KPI Card -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Revenue</p>
+          <h3 id="kpiSales" class="text-2xl font-bold text-slate-900 mt-1">₹0</h3>
+          <p class="text-xs text-blue-600 font-medium mt-1"><i class="fa-solid fa-arrow-up"></i> Gross Revenue</p>
+        </div>
+        <div class="p-3 bg-blue-50 rounded-lg text-blue-600">
+          <i class="fa-solid fa-indian-rupee-sign text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Total Profit KPI Card -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Profit</p>
+          <h3 id="kpiProfit" class="text-2xl font-bold text-slate-900 mt-1">₹0</h3>
+          <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-chart-line"></i> Net Profit Margin</p>
+        </div>
+        <div class="p-3 bg-emerald-50 rounded-lg text-emerald-600">
+          <i class="fa-solid fa-sack-dollar text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Profit Margin KPI Card -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-amber-500 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Profit Margin</p>
+          <h3 id="kpiMargin" class="text-2xl font-bold text-slate-900 mt-1">0.0%</h3>
+          <p class="text-xs text-amber-600 font-medium mt-1"><i class="fa-solid fa-percent"></i> Profitability Rate</p>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-lg text-amber-600">
+          <i class="fa-solid fa-scale-balanced text-2xl"></i>
+        </div>
+      </div>
+
+      <!-- Units Sold KPI Card -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Units Sold</p>
+          <h3 id="kpiUnits" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+          <p class="text-xs text-purple-600 font-medium mt-1"><i class="fa-solid fa-boxes-stacked"></i> Volume Sold</p>
+        </div>
+        <div class="p-3 bg-purple-50 rounded-lg text-purple-600">
+          <i class="fa-solid fa-cart-flatbed text-2xl"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Grid (2x2 Layout on Desktop, 1 Column on Mobile) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      
+      <!-- Line Chart: Monthly Sales & Profit Trend -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-base font-semibold text-slate-800">Monthly Revenue & Profit Trend</h2>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">Line Chart</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Column Chart: Regional Performance -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-base font-semibold text-slate-800">Regional Performance (Sales vs. Profit)</h2>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">Column Chart</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="columnChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Pie Chart: Sales Share by Category -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-base font-semibold text-slate-800">Revenue Distribution by Product Category</h2>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">Pie Chart</span>
+        </div>
+        <div class="relative h-72 flex justify-center items-center">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar Chart: Salesperson Performance -->
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-base font-semibold text-slate-800">Sales Contribution by Salesperson</h2>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">Bar Chart</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Interactive Data Table -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-semibold text-slate-800">Detailed Sales Report</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Filtered Transaction Data Table</p>
+        </div>
+        <span id="recordCount" class="text-xs bg-blue-50 text-blue-700 font-semibold px-3 py-1 rounded-full">
+          Showing 36 Records
+        </span>
+      </div>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-slate-600">
+          <thead class="text-xs text-slate-700 uppercase bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-3">Date</th>
+              <th class="px-4 py-3">Region</th>
+              <th class="px-4 py-3">Salesperson</th>
+              <th class="px-4 py-3">Category</th>
+              <th class="px-4 py-3">Product</th>
+              <th class="px-4 py-3 text-right">Units</th>
+              <th class="px-4 py-3 text-right">Sales (₹)</th>
+              <th class="px-4 py-3 text-right">Cost (₹)</th>
+              <th class="px-4 py-3 text-right">Profit (₹)</th>
+              <th class="px-4 py-3">Customer</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <!-- Rows injected by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- JavaScript Code Section -->
+  <script>
+    // Complete 36 Dataset Records embedded
+    const rawData = [
+      {"Date": "2025-01-05", "Month": "January", "Region": "North", "Salesperson": "Amit", "Product Category": "Electronics", "Product": "Laptop", "Units Sold": 15, "Unit Price": 55000, "Sales Amount": 825000, "Cost": 690000, "Profit": 135000, "Customer Type": "Corporate"},
+      {"Date": "2025-01-12", "Month": "January", "Region": "South", "Salesperson": "Priya", "Product Category": "Electronics", "Product": "Smartphone", "Units Sold": 45, "Unit Price": 18000, "Sales Amount": 810000, "Cost": 648000, "Profit": 162000, "Customer Type": "Retail"},
+      {"Date": "2025-01-18", "Month": "January", "Region": "East", "Salesperson": "Rahul", "Product Category": "Furniture", "Product": "Office Chair", "Units Sold": 60, "Unit Price": 4500, "Sales Amount": 270000, "Cost": 180000, "Profit": 90000, "Customer Type": "Corporate"},
+      {"Date": "2025-02-03", "Month": "February", "Region": "West", "Salesperson": "Neha", "Product Category": "Electronics", "Product": "Tablet", "Units Sold": 35, "Unit Price": 22000, "Sales Amount": 770000, "Cost": 595000, "Profit": 175000, "Customer Type": "Retail"},
+      {"Date": "2025-02-10", "Month": "February", "Region": "North", "Salesperson": "Amit", "Product Category": "Accessories", "Product": "Keyboard", "Units Sold": 120, "Unit Price": 1200, "Sales Amount": 144000, "Cost": 96000, "Profit": 48000, "Customer Type": "Retail"},
+      {"Date": "2025-02-22", "Month": "February", "Region": "South", "Salesperson": "Priya", "Product Category": "Furniture", "Product": "Office Desk", "Units Sold": 28, "Unit Price": 9500, "Sales Amount": 266000, "Cost": 196000, "Profit": 70000, "Customer Type": "Corporate"},
+      {"Date": "2025-03-04", "Month": "March", "Region": "East", "Salesperson": "Rahul", "Product Category": "Electronics", "Product": "Laptop", "Units Sold": 18, "Unit Price": 56000, "Sales Amount": 1008000, "Cost": 828000, "Profit": 180000, "Customer Type": "Corporate"},
+      {"Date": "2025-03-15", "Month": "March", "Region": "West", "Salesperson": "Neha", "Product Category": "Accessories", "Product": "Mouse", "Units Sold": 180, "Unit Price": 700, "Sales Amount": 126000, "Cost": 72000, "Profit": 54000, "Customer Type": "Retail"},
+      {"Date": "2025-03-25", "Month": "March", "Region": "North", "Salesperson": "Amit", "Product Category": "Electronics", "Product": "Monitor", "Units Sold": 40, "Unit Price": 15000, "Sales Amount": 600000, "Cost": 480000, "Profit": 120000, "Customer Type": "Corporate"},
+      {"Date": "2025-04-08", "Month": "April", "Region": "South", "Salesperson": "Priya", "Product Category": "Electronics", "Product": "Printer", "Units Sold": 22, "Unit Price": 14000, "Sales Amount": 308000, "Cost": 242000, "Profit": 66000, "Customer Type": "Corporate"},
+      {"Date": "2025-04-17", "Month": "April", "Region": "East", "Salesperson": "Rahul", "Product Category": "Accessories", "Product": "Headphones", "Units Sold": 90, "Unit Price": 2500, "Sales Amount": 225000, "Cost": 162000, "Profit": 63000, "Customer Type": "Retail"},
+      {"Date": "2025-04-29", "Month": "April", "Region": "West", "Salesperson": "Neha", "Product Category": "Furniture", "Product": "Cabinet", "Units Sold": 30, "Unit Price": 12000, "Sales Amount": 360000, "Cost": 270000, "Profit": 90000, "Customer Type": "Corporate"},
+      {"Date": "2025-05-02", "Month": "May", "Region": "North", "Salesperson": "Amit", "Product Category": "Electronics", "Product": "Laptop", "Units Sold": 25, "Unit Price": 58000, "Sales Amount": 1450000, "Cost": 1160000, "Profit": 290000, "Customer Type": "Corporate"},
+      {"Date": "2025-05-14", "Month": "May", "Region": "South", "Salesperson": "Priya", "Product Category": "Electronics", "Product": "Smartphone", "Units Sold": 55, "Unit Price": 19000, "Sales Amount": 1045000, "Cost": 817000, "Profit": 228000, "Customer Type": "Retail"},
+      {"Date": "2025-05-26", "Month": "May", "Region": "East", "Salesperson": "Rahul", "Product Category": "Accessories", "Product": "Mouse", "Units Sold": 70, "Unit Price": 1000, "Sales Amount": 70000, "Cost": 56000, "Profit": 14000, "Customer Type": "Retail"},
+      {"Date": "2025-06-05", "Month": "June", "Region": "West", "Salesperson": "Neha", "Product Category": "Electronics", "Product": "Tablet", "Units Sold": 40, "Unit Price": 23000, "Sales Amount": 920000, "Cost": 710000, "Profit": 210000, "Customer Type": "Corporate"},
+      {"Date": "2025-06-12", "Month": "June", "Region": "North", "Salesperson": "Amit", "Product Category": "Furniture", "Product": "Office Chair", "Units Sold": 85, "Unit Price": 4200, "Sales Amount": 357000, "Cost": 255000, "Profit": 102000, "Customer Type": "Retail"},
+      {"Date": "2025-06-21", "Month": "June", "Region": "South", "Salesperson": "Priya", "Product Category": "Accessories", "Product": "Keyboard", "Units Sold": 100, "Unit Price": 1500, "Sales Amount": 150000, "Cost": 103500, "Profit": 46500, "Customer Type": "Corporate"},
+      {"Date": "2025-07-07", "Month": "July", "Region": "East", "Salesperson": "Rahul", "Product Category": "Electronics", "Product": "Laptop", "Units Sold": 22, "Unit Price": 57000, "Sales Amount": 1254000, "Cost": 1012000, "Profit": 242000, "Customer Type": "Corporate"},
+      {"Date": "2025-07-16", "Month": "July", "Region": "West", "Salesperson": "Neha", "Product Category": "Accessories", "Product": "Headphones", "Units Sold": 240, "Unit Price": 2600, "Sales Amount": 624000, "Cost": 456000, "Profit": 168000, "Customer Type": "Retail"},
+      {"Date": "2025-07-28", "Month": "July", "Region": "North", "Salesperson": "Amit", "Product Category": "Furniture", "Product": "Office Desk", "Units Sold": 28, "Unit Price": 10500, "Sales Amount": 296000, "Cost": 281000, "Profit": 15000, "Customer Type": "Corporate"},
+      {"Date": "2025-08-04", "Month": "August", "Region": "South", "Salesperson": "Priya", "Product Category": "Electronics", "Product": "Monitor", "Units Sold": 50, "Unit Price": 16000, "Sales Amount": 800000, "Cost": 600000, "Profit": 200000, "Customer Type": "Corporate"},
+      {"Date": "2025-08-18", "Month": "August", "Region": "East", "Salesperson": "Rahul", "Product Category": "Accessories", "Product": "Keyboard", "Units Sold": 120, "Unit Price": 2400, "Sales Amount": 288000, "Cost": 215000, "Profit": 73000, "Customer Type": "Retail"},
+      {"Date": "2025-09-02", "Month": "September", "Region": "West", "Salesperson": "Neha", "Product Category": "Electronics", "Product": "Smartphone", "Units Sold": 80, "Unit Price": 18500, "Sales Amount": 1480000, "Cost": 1184000, "Profit": 296000, "Customer Type": "Retail"},
+      {"Date": "2025-09-15", "Month": "September", "Region": "North", "Salesperson": "Amit", "Product Category": "Electronics", "Product": "Printer", "Units Sold": 30, "Unit Price": 14500, "Sales Amount": 435000, "Cost": 348000, "Profit": 87000, "Customer Type": "Corporate"},
+      {"Date": "2025-09-24", "Month": "September", "Region": "South", "Salesperson": "Priya", "Product Category": "Furniture", "Product": "Cabinet", "Units Sold": 75, "Unit Price": 8480, "Sales Amount": 636000, "Cost": 454000, "Profit": 182000, "Customer Type": "Retail"},
+      {"Date": "2025-10-06", "Month": "October", "Region": "East", "Salesperson": "Rahul", "Product Category": "Electronics", "Product": "Tablet", "Units Sold": 45, "Unit Price": 22500, "Sales Amount": 1012500, "Cost": 797500, "Profit": 215000, "Customer Type": "Corporate"},
+      {"Date": "2025-10-19", "Month": "October", "Region": "West", "Salesperson": "Neha", "Product Category": "Electronics", "Product": "Monitor", "Units Sold": 48, "Unit Price": 15500, "Sales Amount": 744000, "Cost": 640000, "Profit": 104000, "Customer Type": "Retail"},
+      {"Date": "2025-10-30", "Month": "October", "Region": "North", "Salesperson": "Amit", "Product Category": "Furniture", "Product": "Office Chair", "Units Sold": 70, "Unit Price": 9378, "Sales Amount": 656500, "Cost": 506500, "Profit": 150000, "Customer Type": "Corporate"},
+      {"Date": "2025-11-08", "Month": "November", "Region": "South", "Salesperson": "Priya", "Product Category": "Accessories", "Product": "Mouse", "Units Sold": 250, "Unit Price": 800, "Sales Amount": 200000, "Cost": 140000, "Profit": 60000, "Customer Type": "Retail"},
+      {"Date": "2025-11-17", "Month": "November", "Region": "East", "Salesperson": "Rahul", "Product Category": "Furniture", "Product": "Office Desk", "Units Sold": 45, "Unit Price": 9404, "Sales Amount": 423200, "Cost": 249000, "Profit": 174200, "Customer Type": "Corporate"},
+      {"Date": "2025-11-27", "Month": "November", "Region": "West", "Salesperson": "Neha", "Product Category": "Electronics", "Product": "Printer", "Units Sold": 23, "Unit Price": 17521, "Sales Amount": 403000, "Cost": 354000, "Profit": 49000, "Customer Type": "Corporate"},
+      {"Date": "2025-12-05", "Month": "December", "Region": "North", "Salesperson": "Amit", "Product Category": "Electronics", "Product": "Laptop", "Units Sold": 20, "Unit Price": 54700, "Sales Amount": 1094000, "Cost": 814000, "Profit": 280000, "Customer Type": "Corporate"},
+      {"Date": "2025-12-14", "Month": "December", "Region": "South", "Salesperson": "Priya", "Product Category": "Electronics", "Product": "Smartphone", "Units Sold": 50, "Unit Price": 19950, "Sales Amount": 997500, "Cost": 769500, "Profit": 228000, "Customer Type": "Retail"},
+      {"Date": "2025-12-22", "Month": "December", "Region": "East", "Salesperson": "Rahul", "Product Category": "Furniture", "Product": "Cabinet", "Units Sold": 20, "Unit Price": 15450, "Sales Amount": 309000, "Cost": 256000, "Profit": 53000, "Customer Type": "Corporate"},
+      {"Date": "2025-12-27", "Month": "December", "Region": "West", "Salesperson": "Neha", "Product Category": "Accessories", "Product": "Mouse", "Units Sold": 150, "Unit Price": 633, "Sales Amount": 95000, "Cost": 63000, "Profit": 32000, "Customer Type": "Retail"}
+    ];
+
+    let chartInstances = {};
+
+    // Initialize Dashboard Slicers & Views
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSlicerOptions();
+      filterData();
+    });
+
+    function populateSlicerOptions() {
+      const getUnique = (key) => [...new Set(rawData.map(item => item[key]))].sort();
+
+      fillSelect('slicerRegion', getUnique('Region'));
+      fillSelect('slicerCategory', getUnique('Product Category'));
+      fillSelect('slicerSalesperson', getUnique('Salesperson'));
+      fillSelect('slicerCustomerType', getUnique('Customer Type'));
+    }
+
+    function fillSelect(elementId, options) {
+      const select = document.getElementById(elementId);
+      options.forEach(opt => {
+        const el = document.createElement('option');
+        el.value = opt;
+        el.textContent = opt;
+        select.appendChild(el);
+      });
+    }
+
+    function filterData() {
+      const region = document.getElementById('slicerRegion').value;
+      const category = document.getElementById('slicerCategory').value;
+      const salesperson = document.getElementById('slicerSalesperson').value;
+      const customerType = document.getElementById('slicerCustomerType').value;
+
+      const filtered = rawData.filter(item => {
+        return (region === 'All' || item.Region === region) &&
+               (category === 'All' || item['Product Category'] === category) &&
+               (salesperson === 'All' || item.Salesperson === salesperson) &&
+               (customerType === 'All' || item['Customer Type'] === customerType);
+      });
+
+      updateKPIs(filtered);
+      updateCharts(filtered);
+      updateTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('slicerRegion').value = 'All';
+      document.getElementById('slicerCategory').value = 'All';
+      document.getElementById('slicerSalesperson').value = 'All';
+      document.getElementById('slicerCustomerType').value = 'All';
+      filterData();
+    }
+
+    function updateKPIs(data) {
+      const totalSales = data.reduce((acc, curr) => acc + curr['Sales Amount'], 0);
+      const totalProfit = data.reduce((acc, curr) => acc + curr['Profit'], 0);
+      const totalUnits = data.reduce((acc, curr) => acc + curr['Units Sold'], 0);
+      const margin = totalSales > 0 ? ((totalProfit / totalSales) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiSales').innerText = '₹' + totalSales.toLocaleString('en-IN');
+      document.getElementById('kpiProfit').innerText = '₹' + totalProfit.toLocaleString('en-IN');
+      document.getElementById('kpiMargin').innerText = margin + '%';
+      document.getElementById('kpiUnits').innerText = totalUnits.toLocaleString('en-IN');
+      document.getElementById('recordCount').innerText = `Showing ${data.length} Records`;
+    }
+
+    function updateCharts(data) {
+      const monthOrder = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      
+      // 1. Line Chart Data (Monthly Trend)
+      const monthlySales = {};
+      const monthlyProfit = {};
+      monthOrder.forEach(m => { monthlySales[m] = 0; monthlyProfit[m] = 0; });
+      data.forEach(item => {
+        if (monthlySales[item.Month] !== undefined) {
+          monthlySales[item.Month] += item['Sales Amount'];
+          monthlyProfit[item.Month] += item['Profit'];
+        }
+      });
+
+      // 2. Column Chart Data (Regional)
+      const regions = ["North", "South", "East", "West"];
+      const regSales = { North: 0, South: 0, East: 0, West: 0 };
+      const regProfit = { North: 0, South: 0, East: 0, West: 0 };
+      data.forEach(item => {
+        if (regSales[item.Region] !== undefined) {
+          regSales[item.Region] += item['Sales Amount'];
+          regProfit[item.Region] += item['Profit'];
+        }
+      });
+
+      // 3. Pie Chart Data (Category Distribution)
+      const catSales = {};
+      data.forEach(item => {
+        catSales[item['Product Category']] = (catSales[item['Product Category']] || 0) + item['Sales Amount'];
+      });
+
+      // 4. Bar Chart Data (Salesperson Performance)
+      const salespMap = {};
+      data.forEach(item => {
+        salespMap[item.Salesperson] = (salespMap[item.Salesperson] || 0) + item['Sales Amount'];
+      });
+
+      // Render Line Chart
+      renderChart('lineChart', 'line', {
+        labels: monthOrder,
+        datasets: [
+          { label: 'Revenue (₹)', data: monthOrder.map(m => monthlySales[m]), borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.1)', fill: true, tension: 0.3 },
+          { label: 'Profit (₹)', data: monthOrder.map(m => monthlyProfit[m]), borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', fill: true, tension: 0.3 }
+        ]
+      });
+
+      // Render Column Chart
+      renderChart('columnChart', 'bar', {
+        labels: regions,
+        datasets: [
+          { label: 'Sales Amount', data: regions.map(r => regSales[r]), backgroundColor: '#3b82f6', borderRadius: 6 },
+          { label: 'Profit', data: regions.map(r => regProfit[r]), backgroundColor: '#059669', borderRadius: 6 }
+        ]
+      });
+
+      // Render Pie Chart
+      renderChart('pieChart', 'doughnut', {
+        labels: Object.keys(catSales),
+        datasets: [{
+          data: Object.values(catSales),
+          backgroundColor: ['#f59e0b', '#2563eb', '#10b981', '#8b5cf6']
+        }]
+      }, { maintainAspectRatio: false, responsive: true });
+
+      // Render Horizontal Bar Chart
+      renderChart('barChart', 'bar', {
+        labels: Object.keys(salespMap),
+        datasets: [{
+          label: 'Total Revenue',
+          data: Object.values(salespMap),
+          backgroundColor: '#8b5cf6',
+          borderRadius: 6
+        }]
+      }, { indexAxis: 'y' });
+    }
+
+    function renderChart(canvasId, type, data, extraOptions = {}) {
+      if (chartInstances[canvasId]) {
+        chartInstances[canvasId].destroy();
+      }
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      chartInstances[canvasId] = new Chart(ctx, {
+        type: type,
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          },
+          ...extraOptions
+        }
+      });
+    }
+
+    function updateTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-400">No records match the selected filter criteria.</td></tr>`;
+        return;
+      }
+
+      data.forEach(item => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-50 transition';
+        row.innerHTML = `
+          <td class="px-4 py-3 font-medium text-slate-900">${item.Date}</td>
+          <td class="px-4 py-3">${item.Region}</td>
+          <td class="px-4 py-3">${item.Salesperson}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700">${item['Product Category']}</span></td>
+          <td class="px-4 py-3 font-medium">${item.Product}</td>
+          <td class="px-4 py-3 text-right">${item['Units Sold']}</td>
+          <td class="px-4 py-3 text-right font-semibold text-slate-900">₹${item['Sales Amount'].toLocaleString('en-IN')}</td>
+          <td class="px-4 py-3 text-right text-slate-500">₹${item.Cost.toLocaleString('en-IN')}</td>
+          <td class="px-4 py-3 text-right font-semibold text-emerald-600">₹${item.Profit.toLocaleString('en-IN')}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 text-xs font-semibold rounded ${item['Customer Type'] === 'Corporate' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">${item['Customer Type']}</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
